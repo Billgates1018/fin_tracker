@@ -78,7 +78,7 @@ export function TransactionModal({ isOpen, setIsOpen, transactionId }: Transacti
     } else {
       form.reset({
         type: 'expense',
-        amount: undefined,
+        amount: '' as any, // Initialize as empty string
         currency: 'USD',
         category: '',
         description: '',
