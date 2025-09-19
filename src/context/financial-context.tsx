@@ -1,6 +1,6 @@
 "use client";
 
-import React, { createContext, useContext, useState, useMemo } from 'react';
+import React, { createContext, useContext, useState, useMemo, useEffect } from 'react';
 import type { Transaction, Budget, TransactionType } from '@/lib/types';
 import { useLocalStorage } from '@/hooks/use-local-storage';
 
@@ -33,9 +33,25 @@ interface FinancialContextType {
 const FinancialContext = createContext<FinancialContextType | undefined>(undefined);
 
 export function FinancialProvider({ children }: { children: React.ReactNode }) {
-  const [transactions, setTransactions] = useLocalStorage<Transaction[]>('transactions', mockTransactions.map(t => ({...t, date: new Date(t.date)})));
-  const [budgets, setBudgets] = useLocalStorage<Budget[]>('budgets', mockBudgets);
+  const [transactions, setTransactions] = useLocalStorage<Transaction[]>('transactions', []);
+  const [budgets, setBudgets] = useLocalStorage<Budget[]>('budgets', []);
   const [baseCurrency, setBaseCurrency] = useLocalStorage<string>('baseCurrency', 'USD');
+  const [isInitialLoad, setIsInitialLoad] = useState(true);
+
+  useEffect(() => {
+    // On initial load, check if there's anything in local storage.
+    // If not, populate with mock data.
+    const storedTransactions = window.localStorage.getItem('transactions');
+    const storedBudgets = window.localStorage.getItem('budgets');
+
+    if (!storedTransactions) {
+      setTransactions(mockTransactions.map(t => ({...t, date: new Date(t.date)})));
+    }
+    if (!storedBudgets) {
+      setBudgets(mockBudgets);
+    }
+    setIsInitialLoad(false);
+  }, []);
 
   const addTransaction = (transaction: Omit<Transaction, 'id'>) => {
     const newTransaction = { ...transaction, id: new Date().toISOString() };
@@ -53,7 +69,12 @@ export function FinancialProvider({ children }: { children: React.ReactNode }) {
   };
 
   const getTransactionById = (id: string) => {
-    return transactions.find(t => t.id === id);
+    // When finding a transaction, make sure to convert the date string back to a Date object
+    const transaction = transactions.find(t => t.id === id);
+    if (transaction) {
+      return { ...transaction, date: new Date(transaction.date) };
+    }
+    return undefined;
   };
 
   const value = useMemo(() => ({
@@ -65,7 +86,11 @@ export function FinancialProvider({ children }: { children: React.ReactNode }) {
     updateTransaction,
     deleteTransaction,
     getTransactionById,
-  }), [transactions, budgets, baseCurrency]);
+  }), [transactions, budgets, baseCurrency, setBaseCurrency]);
+
+  if (isInitialLoad) {
+    return null; // or a loading spinner
+  }
 
   return (
     <FinancialContext.Provider value={value}>

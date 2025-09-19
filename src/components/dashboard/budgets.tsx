@@ -25,6 +25,12 @@ export function Budgets() {
     const processBudgets = async () => {
       setIsLoading(true);
 
+      if (budgets.length === 0) {
+        setProcessedBudgets([]);
+        setIsLoading(false);
+        return;
+      }
+
       const newProcessedBudgets: BudgetWithSpending[] = await Promise.all(
         budgets.map(async (budget) => {
           const transactionsInBudgetCategory = transactions.filter(

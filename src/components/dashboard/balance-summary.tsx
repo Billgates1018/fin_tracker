@@ -19,6 +19,12 @@ export function BalanceSummary() {
       let totalIncome = 0;
       let totalExpenses = 0;
 
+      if (transactions.length === 0) {
+        setBalances({ income: 0, expenses: 0 });
+        setIsLoading(false);
+        return;
+      }
+
       const conversionPromises = transactions.map(async (t) => {
         let amount = t.amount;
         if (t.currency !== baseCurrency) {

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { MoreHorizontal, PlusCircle } from 'lucide-react';
 import {
   Table,
@@ -24,11 +24,17 @@ import { useFinancials } from '@/context/financial-context';
 import { TransactionModal } from './transaction-modal';
 import { formatCurrency, cn } from '@/lib/utils';
 import { format } from 'date-fns';
+import { Skeleton } from '../ui/skeleton';
 
 export function TransactionsTable() {
   const { transactions, deleteTransaction } = useFinancials();
   const [modalOpen, setModalOpen] = useState(false);
   const [editingTransactionId, setEditingTransactionId] = useState<string | null>(null);
+  const [isClient, setIsClient] = useState(false);
+
+  useEffect(() => {
+    setIsClient(true);
+  }, []);
 
   const handleOpenModal = (id: string | null = null) => {
     setEditingTransactionId(id);
@@ -69,7 +75,13 @@ export function TransactionsTable() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {transactions.length === 0 ? (
+              {!isClient ? (
+                <TableRow>
+                  <TableCell colSpan={5}>
+                    <Skeleton className="h-8 w-full" />
+                  </TableCell>
+                </TableRow>
+              ) : transactions.length === 0 ? (
                 <TableRow>
                   <TableCell colSpan={5} className="text-center">No transactions yet.</TableCell>
                 </TableRow>
@@ -78,7 +90,7 @@ export function TransactionsTable() {
                   <TableRow key={t.id}>
                     <TableCell className="font-medium">{t.description}</TableCell>
                     <TableCell>
-                      <Badge variant="outline">{t.category}</Badge>
+                      <Badge variant="outline">{t.category.replace('_', ' ')}</Badge>
                     </TableCell>
                     <TableCell className={cn(
                       'text-right',
@@ -87,7 +99,7 @@ export function TransactionsTable() {
                       {t.type === 'income' ? '+' : '-'}
                       {formatCurrency(t.amount, t.currency)}
                     </TableCell>
-                    <TableCell className="hidden md:table-cell">{format(t.date, 'MMM d, yyyy')}</TableCell>
+                    <TableCell className="hidden md:table-cell">{format(new Date(t.date), 'MMM d, yyyy')}</TableCell>
                     <TableCell>
                       <DropdownMenu>
                         <DropdownMenuTrigger asChild>

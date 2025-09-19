@@ -6,6 +6,9 @@ export function cn(...inputs: ClassValue[]) {
 }
 
 export function formatCurrency(amount: number, currency: string) {
+  if (typeof amount !== 'number' || isNaN(amount)) {
+    amount = 0;
+  }
   return new Intl.NumberFormat('en-US', {
     style: 'currency',
     currency,
