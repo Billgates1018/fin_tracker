@@ -75,9 +75,9 @@ export function BalanceSummary() {
                 {formatCurrency(card.value, baseCurrency)}
               </div>
             )}
-            <p className="text-xs text-muted-foreground">
+            <div className="text-xs text-muted-foreground">
               {isLoading ? <Skeleton className="mt-2 h-4 w-1/2" /> : `In your selected currency (${baseCurrency})`}
-            </p>
+            </div>
           </CardContent>
         </Card>
       ))}
